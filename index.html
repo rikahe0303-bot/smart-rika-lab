@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ 聪明的 Rika · 星系实验室｜Smart Rika Lab — Obsidian 3D 星空大脑搭建指南</title>
+  <meta name="description" content="从零把杂乱文件夹升级为 3D 星空银河 AI 超级大脑：6 步完整搭建流程、5 套可直接复制的 AI 提示词、Galaxy View 插件配置参数与核心关键词清单。" />
+  <style>
+    :root {
+      --bg: #05070f;
+      --bg-card: rgba(13, 18, 34, 0.72);
+      --border: rgba(148, 180, 255, 0.16);
+      --border-hover: rgba(56, 221, 255, 0.45);
+      --text: #eef4ff;
+      --muted: #9aa9c9;
+      --gold: #ffd700;
+      --cyan: #38ddff;
+      --green: #45f181;
+      --amber: #ffb534;
+      --purple: #bd90ff;
+      --silver: #e1efff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 20% 10%, rgba(56, 221, 255, 0.08), transparent 40%),
+                  radial-gradient(circle at 80% 25%, rgba(189, 144, 255, 0.10), transparent 42%),
+                  radial-gradient(circle at 50% 85%, rgba(69, 241, 129, 0.06), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+      overflow-x: hidden;
+    }
+
+    /* 背景与首屏 3D 交互银河 */
+    .hero {
+      position: relative;
+      min-height: 86vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 88px 20px 64px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    #galaxyCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      z-index: 1;
+    }
+    #galaxyCanvas:active { cursor: grabbing; }
+
+    .hero-overlay {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 221, 255, 0.10);
+      border: 1px solid rgba(56, 221, 255, 0.35);
+      color: var(--cyan);
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 54px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #ffffff 10%, #8cecff 48%, #d7b8ff 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 18px;
+    }
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      color: #c5d3ee;
+      font-size: clamp(15px, 2vw, 17px);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #38ddff, #7c5cff);
+      color: #05070f;
+      box-shadow: 0 0 28px rgba(56, 221, 255, 0.32);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(56, 221, 255, 0.5); }
+    .btn-ghost {
+      background: rgba(15, 22, 42, 0.72);
+      border-color: var(--border);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      font-size: 12px;
+      color: rgba(200, 218, 255, 0.72);
+      background: rgba(5, 7, 15, 0.65);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 56px 20px 88px;
+    }
+    section { margin-bottom: 68px; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .section-kicker {
+      font-size: 12px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* 6 步制作过程 */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 22px 20px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .step-card:hover { border-color: var(--border-hover); transform: translateY(-3px); }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(255, 215, 0, 0.10);
+      border: 1px solid rgba(255, 215, 0, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .step-card h3 { font-size: 18px; margin-bottom: 10px; color: #fff; }
+    .step-card p { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+    .step-card ul { list-style: none; display: grid; gap: 6px; }
+    .step-card li {
+      font-size: 13.5px;
+      color: #cad6ef;
+      padding-left: 16px;
+      position: relative;
+    }
+    .step-card li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-size: 11px;
+      top: 2px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      background: rgba(56, 221, 255, 0.10);
+      color: #8eeeff;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* 星团配色图例 + 操控条 */
+    .strip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .info-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+    .info-box h4 { font-size: 16px; margin-bottom: 12px; color: #fff; }
+    .legend-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+    .keys-list { display: grid; gap: 8px; font-size: 13.5px; color: #cad6ef; }
+    kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: inherit;
+      font-size: 12px;
+      color: #fff;
+      margin: 0 2px;
+    }
+
+    /* 提示词卡片 */
+    .prompts-list { display: grid; gap: 16px; }
+    .prompt-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      backdrop-filter: blur(12px);
+    }
+    .prompt-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .prompt-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .prompt-tag {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(189, 144, 255, 0.14);
+      border: 1px solid rgba(189, 144, 255, 0.35);
+      color: var(--purple);
+    }
+    .copy-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(56, 221, 255, 0.12);
+      border: 1px solid rgba(56, 221, 255, 0.38);
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .copy-btn:hover { background: rgba(56, 221, 255, 0.24); }
+    .copy-btn.copied {
+      background: rgba(69, 241, 129, 0.18);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .prompt-body {
+      background: rgba(4, 7, 16, 0.72);
+      border: 1px solid rgba(148, 180, 255, 0.12);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      color: #e3ecff;
+      white-space: pre-wrap;
+    }
+
+    /* 关键词胶囊 */
+    .kw-groups { display: grid; gap: 18px; }
+    .kw-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+    .kw-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kw-box h3 { font-size: 16px; color: #fff; }
+    .kw-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
+    .kw-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #d8e5ff;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .kw-chip:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 221, 255, 0.12);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* 参数配置代码块 */
+    .config-pre {
+      background: rgba(4, 7, 16, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: #b7f3ff;
+      line-height: 1.6;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 20px 44px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(11, 20, 38, 0.94);
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 99;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <canvas id="galaxyCanvas" aria-label="可交互 3D 星空银河演示"></canvas>
+    <div class="hero-overlay">
+      <div class="hero-badge">⚡ 聪明的 Rika · 星系实验室 ｜ Smart Rika Lab · 01 号实验作品</div>
+      <h1>聪明的 Rika · 星系实验室<br />把知识库变成 3D 星空银河</h1>
+      <p>
+        从零整理本机文件、彻底消除乱码与源码感、接入本机全部 Skill 与多账号 IP 大脑规则，
+        再用开源免费插件 <strong>Galaxy View</strong> 一键点亮漫天发光星辰。
+        本页完整公开 6 步制作过程、5 套可复制 AI 提示词与核心关键词。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#prompts">📋 直接抄 5 套提示词</a>
+        <a class="btn btn-ghost" href="#steps">🧭 看 6 步制作过程</a>
+        <a class="btn btn-ghost" href="#keywords">🏷️ 关键词与标签库</a>
+      </div>
+    </div>
+    <div class="canvas-hint">✨ 可直接按住背景拖动 360° 旋转星海 · 滚轮缩放预览效果</div>
+  </header>
+
+  <main class="container">
+    <!-- 一、6 步制作过程 -->
+    <section id="steps">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">STEP-BY-STEP WORKFLOW</div>
+          <h2 class="section-title">一、完整制作过程（6 步从杂乱文件夹到 3D 银河大脑）</h2>
+        </div>
+        <div class="section-sub">每一步都已实测跑通，零隐私脱敏公开</div>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-num">STEP 01 · 搭骨架与收文件</div>
+          <h3>建立大白话分区与本机一键直达索引</h3>
+          <p>先把电脑桌面与常用文档去重、只保留最终版，再在 Obsidian 里按用途搭好清晰分区。</p>
+          <ul>
+            <li>顶层目录：<code>00主页导航</code> / <code>00使用规则</code> / <code>01原始资料</code> / <code>02碎碎念与复盘</code> / <code>03干货沉淀</code> / <code>04对外作品</code> / <code>05脑图草稿</code> / <code>06IP大脑</code></li>
+            <li>单独建一张「本机文件快速索引」，给高频视频、文档、文件夹配上标准 <code>file://</code> 本地直达链接</li>
+          </ul>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">STEP 02 · 去源码感与单击直达</div>
+          <h3>清乱码、隐藏属性栏、左键点一下直接打开</h3>
+          <p>解决新手打开 Obsidian 觉得“满屏乱码、点链接还要点两次”的最大劝退点。</p>
+          <ul>
+            <li>批量清洗 PDF 导入残留的方框占位符、页码注释、单字断行与超长参会名单</li>
+            <li>设置 <code>defaultViewMode: "preview"</code> 默认阅读模式 + <code>propertiesInDocument: "hidden"</code> 隐藏顶部灰色属性栏（数据留后台给 AI 检索）</li>
+            <li>关闭与新版冲突的老插件（如 <code>settings-search</code>）及英文启动弹窗</li>
+          </ul>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">STEP 03 · 接入本机全部 Skill</div>
+          <h3>个人创作与商业专线严格分栏、原稿备份</h3>
+          <p>不用死记任何英文触发词，把全电脑 Skill 变成随时可查的大白话工具箱。</p>
+          <ul>
+            <li><strong>个人创作与办公手册</strong>：覆盖照片海报/插画、视频制作与爆款复刻、声音克隆、编剧分镜、飞书办公</li>
+            <li><strong>商业专用专线手册（独立不混用）</strong>：选题 → 去 AI 味文案 → 3:4 封面 → 逐秒剪辑 → 商业研报各自独立调用</li>
+            <li>将核心 Skill 原稿同步备份进库内附件，换电脑也不丢</li>
+          </ul>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">STEP 04 · 接入 IP 大脑与规则</div>
+          <h3>原套规则全路径生效 + 用真实证据填满空库</h3>
+          <p>把多账号 IP 编导工作台完整纳入 <code>06IP大脑</code>，同时保留原目录不影响桌面软件。</p>
+          <ul>
+            <li>自动升级数千条内部双链，在根目录用 <code>AGENTS.md</code> + <code>CLAUDE.md</code> + <code>.codex/config.toml</code> 接通全部 20 份规则正本</li>
+            <li>严守「不编造硬事实、账号独立归属、回读对账」底线，从已有真实已发原文中填满账号档案、标题库、14 类钩子库、5 类行动刺点库与灵感库</li>
+          </ul>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">STEP 05 · 点亮 3D 星空银河</div>
+          <h3>安装社区插件 Galaxy View 并配深空发光星团</h3>
+          <p>一键把上千篇笔记变成可以像太空探测器一样穿梭的 3D 璀璨星海。</p>
+          <ul>
+            <li>安装 Obsidian 免费社区插件 <code>Galaxy View</code>（GitHub: <code>longwind1984/galaxy-view</code>）</li>
+            <li>开启 <code>deep-space</code> 纯黑深空预设 + <code>bloom</code> 星辰光晕 + <code>nebula</code> 星云 + <code>twinkle</code> 闪烁 + <code>cruise</code> 自动旋转</li>
+            <li>将 <code>flatten</code> 设为 <code>0.08</code>，呈现饱满立体的 3D 球状星海</li>
+          </ul>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">STEP 06 · 替换入口与快捷键</div>
+          <h3>彻底告别旧版白底图谱，一键直达银河</h3>
+          <p>优化日常入口，保证每次点图谱或按快捷键打开的都是璀璨银河。</p>
+          <ul>
+            <li>在左侧功能栏隐藏旧版白底 2D 关系图谱图标，只保留 🪐 星系视图图标</li>
+            <li>将快捷键 <code>Cmd + G</code> 改绑给 <code>galaxy-view:open</code>，按一下立刻飞进星空</li>
+            <li>主页、IP 大脑入口与星空银河并排置顶标签页，1 秒切换</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="strip-grid">
+        <div class="info-box">
+          <h4>🎨 星团分区发光配色参考（6 色高对比深空系）</h4>
+          <div class="legend-list">
+            <span class="legend-pill"><span class="dot" style="color:#ffd700;background:#ffd700"></span>暖金 · 主页枢纽 <code>#ffd700</code></span>
+            <span class="legend-pill"><span class="dot" style="color:#38ddff;background:#38ddff"></span>青蓝 · IP大脑 <code>#38ddff</code></span>
+            <span class="legend-pill"><span class="dot" style="color:#45f181;background:#45f181"></span>翠绿 · 干货沉淀 <code>#45f181</code></span>
+            <span class="legend-pill"><span class="dot" style="color:#ffb534;background:#ffb534"></span>琥珀 · 对外作品 <code>#ffb534</code></span>
+            <span class="legend-pill"><span class="dot" style="color:#bd90ff;background:#bd90ff"></span>紫晶 · 原始资料 <code>#bd90ff</code></span>
+            <span class="legend-pill"><span class="dot" style="color:#e1efff;background:#e1efff"></span>银白 · 使用规则 <code>#e1efff</code></span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🚀 Galaxy View 星空操控速查</h4>
+          <div class="keys-list">
+            <div>• <strong>360° 旋转星海</strong>：鼠标左键按住拖动</div>
+            <div>• <strong>放大 / 缩小拉远</strong>：Mac 触控板<strong>双指上下滑动</strong> / 鼠标滚轮</div>
+            <div>• <strong>飞船前后穿梭</strong>：点一下黑屏后按住 <kbd>W</kbd> 拉近 / <kbd>S</kbd> 缩小拉远（配 <kbd>Shift</kbd> 加速）</div>
+            <div>• <strong>一键回全景</strong>：按 <kbd>R</kbd> 立刻复位 ｜ <strong>秒开银河</strong>：<kbd>Cmd</kbd> + <kbd>G</kbd></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 二、5 套可直接复制的提示词 -->
+    <section id="prompts">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">READY-TO-USE AI PROMPTS</div>
+          <h2 class="section-title">二、5 套保姆级 AI 提示词（点右上角一键复制）</h2>
+        </div>
+        <div class="section-sub">把下面任意一段发给你的 AI 编程助手即可自动复刻</div>
+      </div>
+
+      <div class="prompts-list">
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <div class="prompt-title">
+              <span class="prompt-tag">提示词 01</span>
+              整理电脑文件并搭建清爽 Obsidian 分区
+            </div>
+            <button class="copy-btn" data-copy="p1">一键复制</button>
+          </div>
+          <div class="prompt-body" id="p1">帮我整理电脑桌面和常用目录里的资料，去重保留最新版本后，全部按大白话分区整理进我的 Obsidian 知识库，做一个带卡片导航的主页和「本机文件快速索引」，给所有常用视频、文档和文件夹加上一键直达链接。</div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <div class="prompt-title">
+              <span class="prompt-tag">提示词 02</span>
+              彻底去乱码、隐藏属性栏、开启左键单击直达
+            </div>
+            <button class="copy-btn" data-copy="p2">一键复制</button>
+          </div>
+          <div class="prompt-body" id="p2">帮我清理 Obsidian 笔记里从 PDF 导入产生的乱码、页码注释和断字换行；把 Obsidian 默认改成阅读模式（preview）并隐藏每篇顶部的灰色属性栏（保留后台元数据给 AI 检索，但阅读界面不可见），关闭不兼容插件的报错弹窗，做到所有内部链接和本地视频/文档都能左键点一下直接打开，不用按 Cmd、不用点两次。</div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <div class="prompt-title">
+              <span class="prompt-tag">提示词 03</span>
+              整理本机全部 Skill 并做大白话使用手册
+            </div>
+            <button class="copy-btn" data-copy="p3">一键复制</button>
+          </div>
+          <div class="prompt-body" id="p3">盘点我电脑里所有已安装和桌面备份的 Skill，全部整理放进 Obsidian：一份做「原始档案与原稿备份」，另外做成两份大白话速查手册（把「个人创作与日常办公」和「商业专用专线」严格分开不混用），写清楚每个 Skill 叫什么、什么时候用、怎么跟 AI 说话就能触发，并挂到 Obsidian 主页顶部。</div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <div class="prompt-title">
+              <span class="prompt-tag">提示词 04</span>
+              接入 IP 大脑、启用全部规则并按真证据填满空库
+            </div>
+            <button class="copy-btn" data-copy="p4">一键复制</button>
+          </div>
+          <div class="prompt-body" id="p4">把我本机的 IP 大脑完整复制进 Obsidian（保留原目录不动以免影响其他软件），自动修复所有内部双链；把最开始 IP 大脑的 CLAUDE.md 和全部规则正本接通到主库根目录（兼容 AGENTS.md / CLAUDE.md / Codex）并确保生效；严格遵守不编造事实的规则，基于库内已有真实作品原文，把空白的账号三设定、标题库、14 类钩子库、5 类行动刺点库、灵感库和来源核验记录全部填满，并更新入库记录与操作日志。</div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <div class="prompt-title">
+              <span class="prompt-tag">提示词 05</span>
+              一键安装并调出抖音同款 3D 星空银河（Galaxy View）
+            </div>
+            <button class="copy-btn" data-copy="p5">一键复制</button>
+          </div>
+          <div class="prompt-body" id="p5">帮我给 Obsidian 安装开源免费的 Galaxy View 插件（GitHub 仓库 longwind1984/galaxy-view），调成纯黑深空底色（deep-space）+ 发光星晕（bloom strength 0.58）+ 3D 球形星团（flatten 0.08）+ 缓慢自转巡航；按我的顶级文件夹给不同板块分色（暖金、青蓝、翠绿、琥珀、紫晶、银白），隐藏旧版白底 2D 关系图谱图标，并把 Cmd + G 快捷键改绑成直接打开星空银河视图。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三、核心参数速抄 -->
+    <section id="config">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">GALAXY VIEW PRESET</div>
+          <h2 class="section-title">三、Galaxy View 深空球形星海核心参数</h2>
+        </div>
+        <button class="copy-btn" data-copy="cfgJson">复制 JSON 参数</button>
+      </div>
+      <pre class="config-pre" id="cfgJson">{
+  "preset": "deep-space",
+  "activePreset": "galaxy",
+  "colorTheme": "imported",
+  "bloom": { "strength": 0.58, "radius": 0.45, "threshold": 0.16 },
+  "physics": { "repel": 170, "linkDistance": 55, "flatten": 0.08, "coreGravity": 0.12, "spiral": 0.03 },
+  "look": { "nodeSize": 1.15, "linkOpacity": 0.16, "twinkle": 0.72, "sizeBy": "degree" },
+  "space": { "nebula": 0.48, "fieldStars": 0.42, "clusterClouds": 0.42 },
+  "cruise": true,
+  "cruiseSpeed": 0.85,
+  "showStarfield": true
+}</pre>
+    </section>
+
+    <!-- 四、核心关键词清单 -->
+    <section id="keywords">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">KEYWORDS & TAGS</div>
+          <h2 class="section-title">四、核心关键词清单（点击单个词即可复制）</h2>
+        </div>
+        <div class="section-sub">搜教程、写脚本、发抖音/小红书直接用</div>
+      </div>
+
+      <div class="kw-groups">
+        <div class="kw-box">
+          <div class="kw-box-head">
+            <h3>🔌 插件与技术关键词</h3>
+            <button class="copy-btn" data-copy-list="kw1">复制整组</button>
+          </div>
+          <div class="kw-wrap" id="kw1">
+            <span class="kw-chip">Obsidian</span>
+            <span class="kw-chip">Galaxy View</span>
+            <span class="kw-chip">longwind1984/galaxy-view</span>
+            <span class="kw-chip">3D 关系图谱</span>
+            <span class="kw-chip">Deep Space 深空模式</span>
+            <span class="kw-chip">Bloom 发光星晕</span>
+            <span class="kw-chip">默认阅读模式 preview</span>
+            <span class="kw-chip">隐藏顶部属性 propertiesInDocument</span>
+            <span class="kw-chip">file:// 本地直达链接</span>
+            <span class="kw-chip">CLAUDE.md / AGENTS.md 规则联动</span>
+          </div>
+        </div>
+
+        <div class="kw-box">
+          <div class="kw-box-head">
+            <h3>🧠 工作流与 AI 大脑关键词</h3>
+            <button class="copy-btn" data-copy-list="kw2">复制整组</button>
+          </div>
+          <div class="kw-wrap" id="kw2">
+            <span class="kw-chip">AI 超级外挂</span>
+            <span class="kw-chip">个人知识库</span>
+            <span class="kw-chip">多账号 IP 大脑</span>
+            <span class="kw-chip">Skill 套装管理</span>
+            <span class="kw-chip">个人与商业专线分离</span>
+            <span class="kw-chip">14 类钩子库</span>
+            <span class="kw-chip">5 类行动刺点库</span>
+            <span class="kw-chip">去 AI 味清单</span>
+            <span class="kw-chip">账号独立建档</span>
+            <span class="kw-chip">真证据零编造</span>
+          </div>
+        </div>
+
+        <div class="kw-box">
+          <div class="kw-box-head">
+            <h3>🔥 抖音 / 小红书爆款标签关键词</h3>
+            <button class="copy-btn" data-copy-list="kw3">复制全部标签</button>
+          </div>
+          <div class="kw-wrap" id="kw3">
+            <span class="kw-chip">#Obsidian</span>
+            <span class="kw-chip">#知识库变银河</span>
+            <span class="kw-chip">#Obsidian星空插件</span>
+            <span class="kw-chip">#AI工作流</span>
+            <span class="kw-chip">#第二大脑</span>
+            <span class="kw-chip">#自媒体编导</span>
+            <span class="kw-chip">#效率神器</span>
+            <span class="kw-chip">#IP操盘</span>
+            <span class="kw-chip">#AI提效</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    ⚡ 聪明的 Rika · 星系实验室（Smart Rika Lab） · Powered by GitHub Pages · 原创方法论公开分享（零隐私数据）
+  </footer>
+
+  <div class="toast" id="toast">已复制到剪贴板 ✓</div>
+
+  <script>
+    // 1. 轻量化原生 3D 球形星空银河 Canvas（6 色星团 + 光晕 + 拖拽旋转 + 滚轮缩放）
+    (function () {
+      const canvas = document.getElementById("galaxyCanvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0, height = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const colors = ["#ffd700", "#38ddff", "#45f181", "#ffb534", "#bd90ff", "#e1efff"];
+      const stars = [];
+      const bgStars = [];
+      const links = [];
+
+      function resize() {
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // 生成 6 个星团共 420 颗发光星辰
+      const centers = [
+        [0, 0, 0], [115, -45, 45], [-125, 35, -35],
+        [45, 110, -70], [-60, -105, 80], [0, 15, -135]
+      ];
+      for (let i = 0; i < 420; i++) {
+        const g = i % colors.length;
+        const c = centers[g];
+        const u = Math.random(), v = Math.random();
+        const theta = u * 2 * Math.PI;
+        const phi = Math.acos(2 * v - 1);
+        const r = Math.pow(Math.random(), 0.58) * (g === 0 ? 110 : 145);
+        stars.push({
+          x: c[0] * 0.78 + r * Math.sin(phi) * Math.cos(theta),
+          y: c[1] * 0.78 + r * Math.sin(phi) * Math.sin(theta),
+          z: c[2] * 0.78 + r * Math.cos(phi),
+          color: colors[g],
+          size: Math.random() < 0.08 ? 3.2 + Math.random() * 2.2 : 1.1 + Math.random() * 1.8,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      // 生成星团内微弱连线
+      for (let i = 0; i < 160; i++) {
+        const a = Math.floor(Math.random() * stars.length);
+        let best = -1, bestD = 999999;
+        for (let k = 0; k < 28; k++) {
+          const b = Math.floor(Math.random() * stars.length);
+          if (b === a) continue;
+          const dx = stars[a].x - stars[b].x, dy = stars[a].y - stars[b].y, dz = stars[a].z - stars[b].z;
+          const d = dx * dx + dy * dy + dz * dz;
+          if (d < bestD && d < 5800) { bestD = d; best = b; }
+        }
+        if (best >= 0) links.push([a, best]);
+      }
+      // 背景远景繁星
+      for (let i = 0; i < 180; i++) {
+        bgStars.push({
+          x: Math.random(), y: Math.random(),
+          r: Math.random() * 1.2 + 0.3,
+          a: Math.random() * 0.55 + 0.15
+        });
+      }
+
+      let rotY = 0.2, rotX = 0.22, zoom = 1.0, dragging = false, lx = 0, ly = 0;
+      canvas.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+      window.addEventListener("pointerup", () => { dragging = false; });
+      window.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        rotY += (e.clientX - lx) * 0.005;
+        rotX += (e.clientY - ly) * 0.005;
+        rotX = Math.max(-1.2, Math.min(1.2, rotX));
+        lx = e.clientX; ly = e.clientY;
+      });
+      canvas.addEventListener("wheel", e => {
+        if (!e.ctrlKey && Math.abs(e.deltaY) < 2) return;
+        zoom = Math.max(0.55, Math.min(1.85, zoom - e.deltaY * 0.0006));
+      }, { passive: true });
+
+      function render(t) {
+        ctx.clearRect(0, 0, width, height);
+        // 背景繁星
+        for (const s of bgStars) {
+          ctx.fillStyle = `rgba(215, 232, 255, ${s.a})`;
+          ctx.beginPath();
+          ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (!dragging) rotY += 0.0018;
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const cx = width * 0.5, cy = height * 0.5;
+        const scaleBase = Math.min(width, height) * 0.0021 * zoom;
+
+        const proj = stars.map(s => {
+          const x1 = s.x * cosY - s.z * sinY;
+          const z1 = s.z * cosY + s.x * sinY;
+          const y2 = s.y * cosX - z1 * sinX;
+          const z2 = z1 * cosX + s.y * sinX;
+          const fov = 540 / (540 + z2);
+          return {
+            sx: cx + x1 * fov * scaleBase * 1.9,
+            sy: cy + y2 * fov * scaleBase * 1.9,
+            z: z2, fov, color: s.color, size: s.size, phase: s.phase
+          };
+        });
+
+        // 画细光丝连线
+        ctx.lineWidth = 0.7;
+        for (const [a, b] of links) {
+          const pa = proj[a], pb = proj[b];
+          const alpha = Math.max(0.03, Math.min(0.18, ((pa.fov + pb.fov) * 0.5 - 0.55) * 0.22));
+          ctx.strokeStyle = `rgba(130, 210, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.moveTo(pa.sx, pa.sy);
+          ctx.lineTo(pb.sx, pb.sy);
+          ctx.stroke();
+        }
+
+        // 按深度排序画发光星点
+        proj.sort((a, b) => b.z - a.z);
+        for (const p of proj) {
+          const twinkle = 0.72 + 0.28 * Math.sin(t * 0.0022 + p.phase);
+          const r = Math.max(0.7, p.size * p.fov * zoom);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.22, Math.min(1, p.fov * twinkle));
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = r * 5.2;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
+
+    // 2. 一键复制逻辑
+    const toast = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg || "已复制到剪贴板 ✓";
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+    async function copyText(str) {
+      try {
+        await navigator.clipboard.writeText(str);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+    }
+
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const el = document.getElementById(btn.getAttribute("data-copy"));
+        if (!el) return;
+        await copyText(el.innerText.trim());
+        const old = btn.textContent;
+        btn.textContent = "已复制 ✓";
+        btn.classList.add("copied");
+        showToast("已复制到剪贴板 ✓");
+        setTimeout(() => { btn.textContent = old; btn.classList.remove("copied"); }, 1600);
+      });
+    });
+
+    document.querySelectorAll("[data-copy-list]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const box = document.getElementById(btn.getAttribute("data-copy-list"));
+        if (!box) return;
+        const words = Array.from(box.querySelectorAll(".kw-chip")).map(c => c.textContent.trim());
+        await copyText(words.join(" "));
+        showToast(`已复制整组 ${words.length} 个关键词 ✓`);
+      });
+    });
+
+    document.querySelectorAll(".kw-chip").forEach(chip => {
+      chip.addEventListener("click", async () => {
+        const w = chip.textContent.trim();
+        await copyText(w);
+        showToast(`已复制：${w}`);
+      });
+    });
+  </script>
+</body>
+</html>
