@@ -419,8 +419,8 @@
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#install">📥 0 基础下载与安装插件</a>
-        <a class="btn btn-ghost" href="#prompts">📋 抄 5 套 AI 提示词</a>
-        <a class="btn btn-ghost" href="#steps">🧭 6 步进阶搭建过程</a>
+        <a class="btn btn-ghost" href="#prompts">📋 01 号星空提示词</a>
+        <a class="btn btn-ghost" href="#lab02">🧪 02 号水母主页提示词</a>
         <a class="btn btn-ghost" href="#keywords">🏷️ 关键词与标签</a>
       </div>
     </div>
@@ -731,6 +731,61 @@
             <span class="kw-chip">#IP操盘</span>
             <span class="kw-chip">#AI提效</span>
           </div>
+        </div>
+      </div>
+    </section>
+    <!-- 02 号实验作品：水母极简展示主页改造与纯框架脱敏部署 -->
+    <section id="lab02">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">LAB EXPERIMENT 02 · JELLYFISH MINIMAL SHOWCASE</div>
+          <h2 class="section-title">五、02 号实验作品：水母星海极简展示主页 &amp; 纯框架部署提示词</h2>
+        </div>
+        <a class="btn btn-ghost" href="https://rikahe0303-bot.github.io/shuishui-superpower/" target="_blank" rel="noopener" style="padding:8px 16px;font-size:13.5px;">🌐 在线预览纯框架效果 ↗</a>
+      </div>
+
+      <div class="prompts-list">
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <div class="prompt-title">
+              <span class="prompt-tag">02-A · 极简改造</span>
+              把水母神经网络看板改成「极简画廊纯展示主页」
+            </div>
+            <button class="copy-btn" data-copy="p6">一键复制</button>
+          </div>
+          <div class="prompt-body" id="p6">请帮我把我的水母神经网络看板主页改造成「极简画廊纯展示型」，严格按以下视觉与交互要求修改：
+1. 保留核心动效与氛围：完整保留发光光球、5 只动态游动水母、点击水母后的线状触须展开分支、暗蓝紫黑微闪背景与小爱心鼠标互动，不要大光晕、不要强闪、不要影响其他插件。
+2. 主页纯展示，点击才出资源：首页默认隐藏 5 只水母下方的大黑框卡片和数字，只保留干净的水母与光丝；鼠标悬停某只水母时淡淡浮现纯中文模块名，点击水母后才展开线状触须显示里面的具体资源、作品、方法或照片。
+3. 清空所有多余小字：左上角只保留大主标题，去掉眉标、英文副标、统计数字和提示小字；顶部导航只留单行中文（去掉按钮下的英文小字和 New 标）；隐藏首页下方的资料文字块与页脚小字。
+4. 隐藏右侧菜单栏：隐藏右侧「模块概览」菜单框和右上角动画控制条，让右半屏彻底通透。
+5. 底部检索收成小图标：把底部大搜索统计框默认收起为一个低调精致的圆形 🔍 小图标（去掉 4 个统计 KPI 数字）；点击 🔍 才弹出简洁搜索框，关闭按钮 × 放在表单外侧与发送按钮保持间距不重叠，支持点 × 或按 Esc 一键收起。
+6. 改完后运行 npm run verify 与 npm run build，刷新本地服务并用浏览器实测点击 🔍 展开/收起及点击水母展开分支，确认零重叠、零报错。</div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <div class="prompt-title">
+              <span class="prompt-tag">02-B · 纯框架部署</span>
+              只把「纯框架」部署到我的 GitHub Pages（零隐私泄露）
+            </div>
+            <button class="copy-btn" data-copy="p7">一键复制</button>
+          </div>
+          <div class="prompt-body" id="p7">帮我把当前水母看板的最新版外观与交互部署到我的 GitHub Pages，注意：只要框架，不要任何私人内容。
+1. 在独立的临时发布目录按白名单生成公开框架快照，不要改动我本机完整版数据和原仓库。
+2. 彻底剔除所有个人照片、真实作品、私人笔记（如 my-data.js、public/private）、客户资料、本机路径与凭据，全部替换成极简占位文稿和矢量 SVG 占位图。
+3. 完整保留原项目的 LICENSE、NOTICE 与非商用许可说明。
+4. 跑完隐私自检脚本和生产构建确认零私密泄露后，推送到我的 GitHub 公开仓库并触发 GitHub Actions 自动部署 Pages，最后验证线上公开网址返回 HTTP 200 可正常打开。</div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <div class="prompt-title">
+              <span class="prompt-tag">02-C · 一句话合集</span>
+              极简改版 + 纯框架上线一句话总指令
+            </div>
+            <button class="copy-btn" data-copy="p8">一键复制</button>
+          </div>
+          <div class="prompt-body" id="p8">帮我把水母看板主页改成极简纯展示态：保留光球、5只动态水母、触须展开和爱心互动；默认隐藏水母大黑卡、右侧菜单栏和所有多余中英文小字，只留大标题和中文导航；底部检索收成圆形 🔍 小图标，点了才弹搜索框且可一键收起。本地验证通过后，再按“只要框架不要内容”的原则脱敏成纯占位版，推送部署到我的 GitHub Pages 并验证线上可打开。</div>
         </div>
       </div>
     </section>
